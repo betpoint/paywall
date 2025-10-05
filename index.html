@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bet Point Paywall</title>
+</head>
+<body>
+  <h1>Bet Point Paywall</h1>
+  <button id="buy-button">Buy Monthly Package</button>
+
+  <script src="https://cdn.natively.io/revenuecat.js"></script>
+  <script>
+    const purchases = new NativelyPurchases();
+
+    const userId = "USER_ID_HERE";
+    const userEmail = "USER_EMAIL_HERE";
+
+    purchases.login(userId, userEmail, function(resp) {
+      console.log("Login status:", resp.status);
+    });
+
+    document.getElementById("buy-button").addEventListener("click", () => {
+      const packageId = "$rc_monthly";
+      purchases.purchasePackage(packageId, function(resp) {
+        console.log("Purchase status:", resp.status);
+        if(resp.status === "SUCCESS") {
+          // Optionally call a webhook to update Glide
+          fetch("https://your-backend.com/webhook", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: userId, status: "purchased" })
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
